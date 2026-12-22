@@ -1,0 +1,114 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                template="/layout/template.xhtml">
+
+    <ui:define name="title">Salary - Employee Management System</ui:define>
+
+    <ui:define name="content">
+        <h:form id="salaryForm">
+            <div class="page-header">
+                <h1 class="page-title">Salary &amp; Payroll Management</h1>
+                <p:commandButton value="Add Salary Record" icon="pi pi-plus" actionListener="#{salaryBean.prepareNewSalary}"
+                                 update=":salaryDialogForm:salaryDialog" oncomplete="PF('salDialog').show()" 
+                                 styleClass="ui-button-success"/>
+            </div>
+
+            <!-- Filter Toolbar -->
+            <div class="card" style="padding: 15px; margin-bottom: 20px;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="font-weight: 600; color: #2c3e50; margin-right: 5px;">Filter by Status:</span>
+                    <p:selectOneButton value="#{salaryBean.filter}">
+                        <f:selectItem itemLabel="All" itemValue="ALL"/>
+                        <f:selectItem itemLabel="Pending" itemValue="PENDING"/>
+                        <f:selectItem itemLabel="Paid" itemValue="PAID"/>
+                        <p:ajax listener="#{salaryBean.applyFilter}" update="salaryTable"/>
+                    </p:selectOneButton>
+                </div>
+            </div>
+
+            <!-- Salary Data Table -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <p:dataTable id="salaryTable" var="sal" value="#{salaryBean.salaries}" 
+                             paginator="true" rows="10" responsiveLayout="scroll" emptyMessage="No salary records found.">
+
+                    <p:column headerText="Employee" sortBy="#{sal.employeeName}">
+                        <h:outputText value="#{sal.employeeName != null ? sal.employeeName : ('Employee #' += sal.employeeId)}" style="font-weight: bold;"/>
+                    </p:column>
+
+                    <p:column headerText="Period" style="width: 120px; text-align: center;">
+                        <h:outputText value="#{sal.salaryMonth} / #{sal.salaryYear}"/>
+                    </p:column>
+
+                    <p:column headerText="Base Salary" style="width: 130px; text-align: right;">
+                        <h:outputText value="$#{sal.baseSalary}"/>
+                    </p:column>
+
+                    <p:column headerText="Net Salary" style="width: 140px; text-align: right; font-weight: bold; color: #27ae60;">
+                        <h:outputText value="$#{sal.netSalary}"/>
+                    </p:column>
+
+                    <p:column headerText="Status" style="width: 110px; text-align: center;">
+                        <span class="#{sal.paymentStatus eq 'PAID' ? 'badge-paid' : 'badge-pending'}">
+                            #{sal.paymentStatus}
+                        </span>
+                    </p:column>
+
+                    <p:column headerText="Payment Date" style="width: 130px; text-align: center;">
+                        <h:outputText value="#{sal.paymentDate != null ? sal.paymentDate : '-'}"/>
+                    </p:column>
+
+                    <p:column headerText="Action" style="width: 160px; text-align: center;">
+                        <p:commandButton value="Process Payment" icon="pi pi-check-circle" 
+                                         actionListener="#{salaryBean.processPayment(sal.id)}"
+                                         rendered="#{sal.paymentStatus eq 'PENDING'}"
+                                         update=":salaryForm:salaryTable :globalGrowl"
+                                         styleClass="ui-button-success ui-button-sm"/>
+                        <h:outputText value="Paid" rendered="#{sal.paymentStatus eq 'PAID'}" style="color: #95a5a6; font-size: 0.9rem;"/>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <!-- Add Salary Dialog -->
+        <h:form id="salaryDialogForm">
+            <p:dialog id="salaryDialog" header="Add Salary Record" widgetVar="salDialog" modal="true" responsive="true" width="500">
+                <div class="ui-fluid" style="margin-top: 10px;">
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="salEmp">Select Employee</label>
+                        <p:selectOneMenu id="salEmp" value="#{salaryBean.newSalary.employeeId}" required="true">
+                            <f:selectItem itemLabel="-- Select Employee --" itemValue=""/>
+                            <f:selectItems value="#{salaryBean.employees}" var="e" itemLabel="#{e.firstName} #{e.lastName} (#{e.employeeId})" itemValue="#{e.id}"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="p-field">
+                            <label for="salMonth">Month (1 - 12)</label>
+                            <p:inputNumber id="salMonth" value="#{salaryBean.newSalary.salaryMonth}" minValue="1" maxValue="12" decimalPlaces="0" required="true"/>
+                        </div>
+                        <div class="p-field">
+                            <label for="salYear">Year</label>
+                            <p:inputNumber id="salYear" value="#{salaryBean.newSalary.salaryYear}" decimalPlaces="0" required="true"/>
+                        </div>
+                    </div>
+
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="baseSal">Base Salary ($)</label>
+                        <p:inputNumber id="baseSal" value="#{salaryBean.newSalary.baseSalary}" decimalPlaces="2" required="true"/>
+                    </div>
+                </div>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Cancel" icon="pi pi-times" onclick="PF('salDialog').hide()" type="button" styleClass="ui-button-secondary ui-button-flat"/>
+                    <p:commandButton value="Save Salary" icon="pi pi-check" actionListener="#{salaryBean.saveSalary}" 
+                                     update=":salaryForm:salaryTable :globalGrowl" oncomplete="if (!args.validationFailed) PF('salDialog').hide();"
+                                     styleClass="ui-button-success"/>
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

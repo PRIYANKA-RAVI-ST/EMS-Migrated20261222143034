@@ -1,0 +1,118 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                template="/layout/template.xhtml">
+
+    <ui:define name="title">Leaves - Employee Management System</ui:define>
+
+    <ui:define name="content">
+        <h:form id="leaveForm">
+            <div class="page-header">
+                <h1 class="page-title">Leave Management</h1>
+                <p:commandButton value="Apply for Leave" icon="pi pi-plus-circle" actionListener="#{leaveBean.prepareNewLeave}"
+                                 update=":leaveDialogForm:leaveDialog" oncomplete="PF('leaveDialog').show()" 
+                                 styleClass="ui-button-warning"/>
+            </div>
+
+            <!-- Leaves Data Table -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <p:dataTable id="leaveTable" var="lv" value="#{leaveBean.leaves}" 
+                             paginator="true" rows="10" responsiveLayout="scroll" emptyMessage="No leave records found.">
+
+                    <p:column headerText="Employee" sortBy="#{lv.employeeName}">
+                        <h:outputText value="#{lv.employeeName != null ? lv.employeeName : ('Employee #' += lv.employeeId)}" style="font-weight: bold;"/>
+                    </p:column>
+
+                    <p:column headerText="Start Date" sortBy="#{lv.startDate}">
+                        <h:outputText value="#{lv.startDate}"/>
+                    </p:column>
+
+                    <p:column headerText="End Date" sortBy="#{lv.endDate}">
+                        <h:outputText value="#{lv.endDate}"/>
+                    </p:column>
+
+                    <p:column headerText="Type">
+                        <h:outputText value="#{lv.leaveType}"/>
+                    </p:column>
+
+                    <p:column headerText="Days" style="width: 70px; text-align: center;">
+                        <h:outputText value="#{lv.days}"/>
+                    </p:column>
+
+                    <p:column headerText="Status" style="width: 120px; text-align: center;">
+                        <span class="#{lv.status eq 'APPROVED' ? 'badge-approved' : (lv.status eq 'PENDING' ? 'badge-pending' : 'badge-rejected')}">
+                            #{lv.status}
+                        </span>
+                    </p:column>
+
+                    <p:column headerText="Reason">
+                        <h:outputText value="#{lv.reason}"/>
+                    </p:column>
+
+                    <p:column headerText="Approval Actions" style="width: 160px; text-align: center;">
+                        <p:commandButton icon="pi pi-check" title="Approve" actionListener="#{leaveBean.approveLeave(lv.id, true)}"
+                                         rendered="#{lv.status eq 'PENDING'}" update=":leaveForm:leaveTable :globalGrowl"
+                                         styleClass="ui-button-rounded ui-button-success ui-button-flat"/>
+                        <p:commandButton icon="pi pi-times" title="Reject" actionListener="#{leaveBean.approveLeave(lv.id, false)}"
+                                         rendered="#{lv.status eq 'PENDING'}" update=":leaveForm:leaveTable :globalGrowl"
+                                         styleClass="ui-button-rounded ui-button-danger ui-button-flat"/>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <!-- Apply Leave Dialog -->
+        <h:form id="leaveDialogForm">
+            <p:dialog id="leaveDialog" header="Apply for Leave" widgetVar="leaveDialog" modal="true" responsive="true" width="500">
+                <div class="ui-fluid" style="margin-top: 10px;">
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="leaveEmp">Employee</label>
+                        <p:selectOneMenu id="leaveEmp" value="#{leaveBean.newLeave.employeeId}" required="true">
+                            <f:selectItem itemLabel="-- Select Employee --" itemValue=""/>
+                            <f:selectItems value="#{leaveBean.employees}" var="e" itemLabel="#{e.firstName} #{e.lastName} (#{e.employeeId})" itemValue="#{e.id}"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div class="p-field">
+                            <label for="startDate">Start Date (yyyy-MM-dd)</label>
+                            <p:inputText id="startDate" value="#{leaveBean.newLeave.startDate}" placeholder="2024-06-01" required="true">
+                                <f:converter converterId="localDateConverter"/>
+                            </p:inputText>
+                        </div>
+                        <div class="p-field">
+                            <label for="endDate">End Date (yyyy-MM-dd)</label>
+                            <p:inputText id="endDate" value="#{leaveBean.newLeave.endDate}" placeholder="2024-06-05" required="true">
+                                <f:converter converterId="localDateConverter"/>
+                            </p:inputText>
+                        </div>
+                    </div>
+
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="leaveType">Leave Type</label>
+                        <p:selectOneMenu id="leaveType" value="#{leaveBean.newLeave.leaveType}" required="true">
+                            <f:selectItem itemLabel="SICK" itemValue="SICK"/>
+                            <f:selectItem itemLabel="CASUAL" itemValue="CASUAL"/>
+                            <f:selectItem itemLabel="EARNED" itemValue="EARNED"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="reason">Reason for Leave</label>
+                        <p:inputTextarea id="reason" value="#{leaveBean.newLeave.reason}" rows="3" required="true"/>
+                    </div>
+                </div>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Cancel" icon="pi pi-times" onclick="PF('leaveDialog').hide()" type="button" styleClass="ui-button-secondary ui-button-flat"/>
+                    <p:commandButton value="Submit Application" icon="pi pi-check" actionListener="#{leaveBean.applyLeave}" 
+                                     update=":leaveForm:leaveTable :globalGrowl" oncomplete="if (!args.validationFailed) PF('leaveDialog').hide();"
+                                     styleClass="ui-button-warning"/>
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

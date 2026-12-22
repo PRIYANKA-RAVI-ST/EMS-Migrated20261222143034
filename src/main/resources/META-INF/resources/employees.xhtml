@@ -1,0 +1,137 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                template="/layout/template.xhtml">
+
+    <ui:define name="title">Employees - Employee Management System</ui:define>
+
+    <ui:define name="content">
+        <h:form id="employeeForm">
+            <div class="page-header">
+                <h1 class="page-title">Employee Directory</h1>
+                <p:commandButton value="Add Employee" icon="pi pi-plus" actionListener="#{employeeBean.prepareNewEmployee}"
+                                 update=":dialogForm:employeeDialog" oncomplete="PF('empDialog').show()" 
+                                 styleClass="ui-button-success"/>
+            </div>
+
+            <!-- Search and Filter Toolbar -->
+            <div class="card" style="padding: 15px; margin-bottom: 20px;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <p:inputText value="#{employeeBean.searchName}" placeholder="Search employee by name..." style="width: 300px;"/>
+                    <p:commandButton value="Search" icon="pi pi-search" actionListener="#{employeeBean.search}" update="employeeTable" styleClass="ui-button-primary"/>
+                    <p:commandButton value="Reset" icon="pi pi-refresh" actionListener="#{employeeBean.loadEmployees}" update="employeeForm" styleClass="ui-button-secondary ui-button-outlined"/>
+                </div>
+            </div>
+
+            <!-- Employees Data Table -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <p:dataTable id="employeeTable" var="emp" value="#{employeeBean.employees}" 
+                             paginator="true" rows="10" responsiveLayout="scroll" emptyMessage="No employees found.">
+
+                    <p:column headerText="Emp ID" sortBy="#{emp.employeeId}" style="width: 100px;">
+                        <h:outputText value="#{emp.employeeId}" style="font-weight: bold;"/>
+                    </p:column>
+
+                    <p:column headerText="Name" sortBy="#{emp.firstName}">
+                        <h:outputText value="#{emp.firstName} #{emp.lastName}"/>
+                    </p:column>
+
+                    <p:column headerText="Email">
+                        <h:outputText value="#{emp.email}"/>
+                    </p:column>
+
+                    <p:column headerText="Department" sortBy="#{emp.department}">
+                        <h:outputText value="#{emp.department}"/>
+                    </p:column>
+
+                    <p:column headerText="Designation">
+                        <h:outputText value="#{emp.designation}"/>
+                    </p:column>
+
+                    <p:column headerText="Status" style="width: 110px; text-align: center;">
+                        <span class="#{emp.status eq 'ACTIVE' ? 'badge-active' : 'badge-absent'}">
+                            #{emp.status}
+                        </span>
+                    </p:column>
+
+                    <p:column headerText="Actions" style="width: 130px; text-align: center;">
+                        <p:commandButton icon="pi pi-pencil" title="Edit" 
+                                         actionListener="#{employeeBean.prepareEditEmployee(emp)}"
+                                         update=":dialogForm:employeeDialog" oncomplete="PF('empDialog').show()"
+                                         styleClass="ui-button-rounded ui-button-info ui-button-flat"/>
+                        <p:commandButton icon="pi pi-trash" title="Delete" 
+                                         actionListener="#{employeeBean.deleteEmployee(emp.id)}"
+                                         update=":employeeForm:employeeTable :globalGrowl"
+                                         styleClass="ui-button-rounded ui-button-danger ui-button-flat">
+                            <p:confirm header="Confirm Delete" message="Are you sure you want to delete #{emp.firstName} #{emp.lastName}?" icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </div>
+
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" responsive="true" width="350">
+                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+                <p:commandButton value="Yes" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+            </p:confirmDialog>
+        </h:form>
+
+        <!-- Employee Add/Edit Dialog -->
+        <h:form id="dialogForm">
+            <p:dialog id="employeeDialog" header="#{employeeBean.currentEmployee.id eq null ? 'Add New Employee' : 'Edit Employee'}" 
+                      widgetVar="empDialog" modal="true" responsive="true" width="550">
+                <div class="ui-fluid" style="margin-top: 10px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="p-field">
+                            <label for="firstName">First Name</label>
+                            <p:inputText id="firstName" value="#{employeeBean.currentEmployee.firstName}" required="true"/>
+                        </div>
+                        <div class="p-field">
+                            <label for="lastName">Last Name</label>
+                            <p:inputText id="lastName" value="#{employeeBean.currentEmployee.lastName}" required="true"/>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 15px;" class="p-field">
+                        <label for="email">Email Address</label>
+                        <p:inputText id="email" value="#{employeeBean.currentEmployee.email}" required="true"/>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="p-field">
+                            <label for="dept">Department</label>
+                            <p:inputText id="dept" value="#{employeeBean.currentEmployee.department}" required="true"/>
+                        </div>
+                        <div class="p-field">
+                            <label for="desig">Designation</label>
+                            <p:inputText id="desig" value="#{employeeBean.currentEmployee.designation}" required="true"/>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="p-field">
+                            <label for="phone">Phone Number</label>
+                            <p:inputText id="phone" value="#{employeeBean.currentEmployee.phoneNumber}"/>
+                        </div>
+                        <div class="p-field">
+                            <label for="status">Status</label>
+                            <p:selectOneMenu id="status" value="#{employeeBean.currentEmployee.status}">
+                                <f:selectItem itemLabel="ACTIVE" itemValue="ACTIVE"/>
+                                <f:selectItem itemLabel="INACTIVE" itemValue="INACTIVE"/>
+                            </p:selectOneMenu>
+                        </div>
+                    </div>
+                </div>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Cancel" icon="pi pi-times" onclick="PF('empDialog').hide()" type="button" styleClass="ui-button-secondary ui-button-flat"/>
+                    <p:commandButton value="Save" icon="pi pi-check" actionListener="#{employeeBean.saveEmployee}" 
+                                     update=":employeeForm:employeeTable :globalGrowl" oncomplete="if (!args.validationFailed) PF('empDialog').hide();"
+                                     styleClass="ui-button-primary"/>
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+
+</ui:composition>

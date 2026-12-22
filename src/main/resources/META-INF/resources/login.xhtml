@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Login - Employee Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .login-card { background: white; border-radius: 12px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .login-header { text-align: center; margin-bottom: 30px; }
+        .login-title { font-size: 1.8rem; font-weight: bold; color: #2c3e50; }
+        .login-subtitle { color: #7f8c8d; font-size: 0.9rem; margin-top: 5px; }
+        .form-field { margin-bottom: 20px; }
+        .form-field label { display: block; font-weight: 600; margin-bottom: 8px; color: #34495e; font-size: 0.9rem; }
+        .form-field .ui-inputtext { width: 100%; }
+        .btn-login { width: 100%; padding: 12px; font-size: 1rem; margin-top: 10px; }
+        .credentials-hint { background-color: #ebf5fb; border-left: 4px solid #3498db; padding: 10px 15px; margin-bottom: 20px; font-size: 0.85rem; color: #2980b9; border-radius: 4px; }
+    </style>
+</h:head>
+
+<h:body>
+    <div class="login-card">
+        <div class="login-header">
+            <h1 class="login-title">EMS Login</h1>
+            <p class="login-subtitle">Sign in to manage employees &amp; payroll</p>
+        </div>
+
+        <div class="credentials-hint">
+            <strong>Demo Credentials:</strong><br/>
+            Username: <code>EMS</code> | Password: <code>EMS</code>
+        </div>
+
+        <h:form id="loginForm">
+            <p:messages id="messages" showDetail="true" closable="true">
+                <p:autoUpdate/>
+            </p:messages>
+
+            <div class="form-field">
+                <label for="username">Username</label>
+                <p:inputText id="username" value="#{authBean.username}" required="true" requiredMessage="Username is required" placeholder="Enter username"/>
+            </div>
+
+            <div class="form-field">
+                <label for="password">Password</label>
+                <p:password id="password" value="#{authBean.password}" required="true" requiredMessage="Password is required" placeholder="Enter password"/>
+            </div>
+
+            <p:commandButton value="Sign In" icon="pi pi-sign-in" action="#{authBean.login}" update="@form" styleClass="btn-login ui-button-primary"/>
+        </h:form>
+    </div>
+</h:body>
+</html>

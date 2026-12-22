@@ -1,0 +1,91 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                template="/layout/template.xhtml">
+
+    <ui:define name="title">Attendance - Employee Management System</ui:define>
+
+    <ui:define name="content">
+        <h:form id="attendanceForm">
+            <div class="page-header">
+                <h1 class="page-title">Attendance Log</h1>
+                <p:commandButton value="Mark Attendance" icon="pi pi-check-square" actionListener="#{attendanceBean.prepareNewAttendance}"
+                                 update=":attendanceDialogForm:attendanceDialog" oncomplete="PF('attDialog').show()" 
+                                 styleClass="ui-button-primary"/>
+            </div>
+
+            <!-- Attendance Data Table -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <p:dataTable id="attendanceTable" var="att" value="#{attendanceBean.attendances}" 
+                             paginator="true" rows="10" responsiveLayout="scroll" emptyMessage="No attendance records found.">
+
+                    <p:column headerText="Date" sortBy="#{att.attendanceDate}" style="width: 130px;">
+                        <h:outputText value="#{att.attendanceDate}"/>
+                    </p:column>
+
+                    <p:column headerText="Employee" sortBy="#{att.employeeName}">
+                        <h:outputText value="#{att.employeeName != null ? att.employeeName : ('Employee #' += att.employeeId)}"/>
+                    </p:column>
+
+                    <p:column headerText="Status" style="width: 120px; text-align: center;">
+                        <span class="#{att.status eq 'PRESENT' ? 'badge-present' : (att.status eq 'LATE' ? 'badge-pending' : 'badge-absent')}">
+                            #{att.status}
+                        </span>
+                    </p:column>
+
+                    <p:column headerText="Check In" style="width: 120px;">
+                        <h:outputText value="#{att.checkInTime != null ? att.checkInTime : '-'}"/>
+                    </p:column>
+
+                    <p:column headerText="Check Out" style="width: 120px;">
+                        <h:outputText value="#{att.checkOutTime != null ? att.checkOutTime : '-'}"/>
+                    </p:column>
+
+                    <p:column headerText="Remarks">
+                        <h:outputText value="#{att.remarks}"/>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <!-- Mark Attendance Modal Dialog -->
+        <h:form id="attendanceDialogForm">
+            <p:dialog id="attendanceDialog" header="Mark Attendance" widgetVar="attDialog" modal="true" responsive="true" width="500">
+                <div class="ui-fluid" style="margin-top: 10px;">
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="attEmployee">Select Employee</label>
+                        <p:selectOneMenu id="attEmployee" value="#{attendanceBean.newAttendance.employeeId}" required="true">
+                            <f:selectItem itemLabel="-- Select Employee --" itemValue=""/>
+                            <f:selectItems value="#{attendanceBean.employees}" var="e" itemLabel="#{e.firstName} #{e.lastName} (#{e.employeeId})" itemValue="#{e.id}"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="attStatus">Attendance Status</label>
+                        <p:selectOneMenu id="attStatus" value="#{attendanceBean.newAttendance.status}" required="true">
+                            <f:selectItem itemLabel="PRESENT" itemValue="PRESENT"/>
+                            <f:selectItem itemLabel="ABSENT" itemValue="ABSENT"/>
+                            <f:selectItem itemLabel="LATE" itemValue="LATE"/>
+                            <f:selectItem itemLabel="HALF_DAY" itemValue="HALF_DAY"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="p-field" style="margin-bottom: 15px;">
+                        <label for="attRemarks">Remarks</label>
+                        <p:inputText id="attRemarks" value="#{attendanceBean.newAttendance.remarks}" placeholder="e.g. On-time, client visit"/>
+                    </div>
+                </div>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Cancel" icon="pi pi-times" onclick="PF('attDialog').hide()" type="button" styleClass="ui-button-secondary ui-button-flat"/>
+                    <p:commandButton value="Submit Attendance" icon="pi pi-check" actionListener="#{attendanceBean.markAttendance}" 
+                                     update=":attendanceForm:attendanceTable :globalGrowl" oncomplete="if (!args.validationFailed) PF('attDialog').hide();"
+                                     styleClass="ui-button-primary"/>
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+
+</ui:composition>
